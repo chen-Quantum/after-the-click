@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After the Click | Chen Gadi</title>
+<meta name="description" content="An interactive cavity QED experiment. Find the photon timing cut that protects a logical qubit, then inspect how a Steane decoder uses the record.">
+<meta name="author" content="Chen Gadi">
+<link rel="canonical" href="https://chengadi.science/after-the-click/">
+<link rel="icon" href="https://chengadi.science/brand/chen-favicon-v2.svg" type="image/svg+xml">
+<meta property="og:title" content="After the Click | Chen Gadi">
+<meta property="og:type" content="article">
+<meta property="og:description" content="A single photon, a trapped atom and two very different ways to choose a detector setting. Try the experiment and run the Python benchmark.">
+<meta property="og:url" content="https://chengadi.science/after-the-click/">
+<meta property="og:image" content="https://chengadi.science/after-the-click/cavity.webp">
+<meta property="og:image:alt" content="Conceptual illustration of an atom between two cavity mirrors.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<script src="physics.js" defer></script>
+<script src="lab.js" defer></script>
+</head>
+<body>
+<div class="night mast">
+<header class="wrap">
+<a class="signature" href="https://chengadi.science/">Chen Gadi</a>
+<nav aria-label="On this page"><a href="#experiment">Experiment</a><a href="#decoder">Decoder</a><a href="#ramsey">Calibration</a><a href="#code">Python</a></nav>
+<a href="https://chengadi.science/projects" class="back">All projects <span aria-hidden="true">→</span></a>
+</header>
+<div class="hero wrap">
+<div class="intro"><div class="kicker"><b></b> Quantum optics <span>/</span> Interactive study</div>
+<h1>After the <em>Click</em></h1>
+<p class="lead">Can a higher physical error rate give you a more reliable logical qubit?</p>
+<p>Simulate a photon reflecting from a cavity containing one atom. Its arrival time tells us how much to trust that spin. Change one detector setting and watch a quantum decoder reconsider the evidence.</p>
+<div class="buttons"><a class="cta" href="#experiment">Try the experiment <span>↓</span></a><a class="bare" href="#code">Read the code <span>↓</span></a></div>
+</div>
+<figure class="art"><img src="cavity.webp" width="1672" height="941" alt="Illustration of a single atom suspended between copper-rimmed optical mirrors" fetchpriority="high"><figcaption>Single-atom cavity <span>·</span> Concept illustration</figcaption></figure>
+</div>
+</div>
+<main>
+<noscript><div class="wrap">Enable JavaScript for the live controls or <a href="benchmark.py">download the Python benchmark</a>. The default simulated Steane failure falls from 2.272% to 1.915%.</div></noscript>
+<section class="wrap section" id="experiment">
+<div class="kicker"><b>01</b> Detector timing</div>
+<div class="sectionTitle"><h2>When does early become late?</h2><button class="subtle" id="reset">Reset experiment ↺</button></div>
+<p class="opening">Mark each reflected photon as early or late. Keep a third record if the detector stays silent. Each record sets a phase correction and tells the decoder how likely a residual Z error is.</p>
+<div class="controls">
+<label>Pulse width · κσ<select id="sigma"><option value="1">1 · short</option><option value="2" selected>2 · medium</option><option value="3">3 · long</option></select></label>
+<label>Atom detuning · Δ/κ<select id="delta"><option value="0">0 · resonant</option><option value="0.65">+0.65</option><option value="2" selected>+2</option></select></label>
+<label>Detection · efficiency / jitter<select id="eff"><option value="1">100% / 0</option><option value=".9">90% / 0.25</option><option value=".75">75% / 0.5</option><option value=".5">50% / 1</option></select></label>
+<label>Quantum code<select id="family"><option value="steane">Steane [[7,1,3]]</option><option value="rep3">3-spin phase code</option><option value="rep5">5-spin phase code</option><option value="rep7">7-spin phase code</option></select></label>
+</div>
+<div class="bench">
+<div class="charts">
+<div class="chartTitle"><h3>Reflected photon flux</h3><div class="legend"><span class="cold">Spin |0⟩</span><span class="hot">Spin |1⟩</span><span class="input">Input</span></div></div>
+<div class="plot" id="photon"></div>
+<div class="sliderLine"><label for="time">Cut time <strong>κτ = <output id="cut" for="time">-0.4</output></strong></label><input type="range" id="time" min="-80" max="120" step="1" value="-4" aria-label="Scaled cut time in tenths"></div>
+<div class="chartTitle second"><h3>Error vs. cut time</h3><div class="legend"><span class="cold">Physical</span><span class="hot">Logical</span></div></div>
+<div class="plot" id="errors"></div>
+<div class="shortcuts"><button id="bestP">Best physical cut</button><button id="bestL">Best logical cut</button></div>
+</div>
+<aside class="summary" aria-label="Simulation results">
+<div class="kicker"><span class="dot"></span> Calculated in your browser</div>
+<div class="stats"><div>Physical Z error<strong id="pval"></strong></div><div>Logical failure<strong id="lval"></strong></div></div>
+<div id="comparison" aria-live="polite"></div>
+<table><caption>Single-spin records at this cut</caption>
+<thead><tr><th>Record</th><th>Share</th><th>P(Z | record)</th></tr></thead>
+<tbody id="bins"></tbody></table>
+<div class="ablate"><h3>What does the decoder know?</h3>
+<div><span>Click or silence only</span><b id="coarse"></b></div>
+<div><span>Timing for phase only</span><b id="blind"></b></div>
+<div><span>Timing for phase + decoding</span><b id="aware"></b></div></div>
+<button class="download" id="csv">Export this sweep as CSV ↓</button>
+</aside>
+</div>
+<p class="note">The dashed line links the plots. Dots on the lower curves mark the grid minima. Drag either plot or use the slider. Flux is per unit κt before detector losses. Times use 1/κ, where κ is the cavity energy decay rate. Jitter is the standard deviation of a Gaussian timestamp error. Each sweep compares 201 cuts, including all events.</p>
+<div class="matrix"><div><h3>How often do the minima differ?</h3><p>Across 36 optical settings, the Steane decoder favored a different cut in <strong>32 cases</strong>. The median relative reduction in logical failure was <strong>4.90%</strong>. The opening example had the largest reduction on this grid.</p><p>Each cell shows the relative reduction in logical failure. Choose a cell to try it. Rows give κσ, columns give Δ/κ. Each panel pairs detector efficiency with timing jitter.</p></div><div class="panels"><div><h4>100% / 0</h4><div class="cells"><small>σ / Δ</small><small>0</small><small>0.65</small><small>2</small><small>1</small><button data-preset="1,0,1" style="background:hsl(174 53% 89.43%);color:#103037" aria-label="Load Steane, width 1, detuning 0, efficiency 100%, gain 1.51%">1.5%</button><button data-preset="1,0.65,1" style="background:hsl(174 53% 90.69%);color:#103037" aria-label="Load Steane, width 1, detuning 0.65, efficiency 100%, gain 1.22%">1.2%</button><button data-preset="1,2,1" style="background:hsl(174 53% 96.00%);color:#103037" aria-label="Load Steane, width 1, detuning 2, efficiency 100%, gain 0.00%">0.0%</button><small>2</small><button data-preset="2,0,1" style="background:hsl(174 53% 51.36%);color:#04232e" aria-label="Load Steane, width 2, detuning 0, efficiency 100%, gain 10.26%">10.3%</button><button data-preset="2,0.65,1" style="background:hsl(174 53% 52.09%);color:#04232e" aria-label="Load Steane, width 2, detuning 0.65, efficiency 100%, gain 10.10%">10.1%</button><button data-preset="2,2,1" style="background:hsl(174 53% 27.78%);color:#fff" aria-label="Load Steane, width 2, detuning 2, efficiency 100%, gain 15.68%">15.7%</button><small>3</small><button data-preset="3,0,1" style="background:hsl(174 53% 29.80%);color:#fff" aria-label="Load Steane, width 3, detuning 0, efficiency 100%, gain 15.22%">15.2%</button><button data-preset="3,0.65,1" style="background:hsl(174 53% 68.32%);color:#103037" aria-label="Load Steane, width 3, detuning 0.65, efficiency 100%, gain 6.36%">6.4%</button><button data-preset="3,2,1" style="background:hsl(174 53% 39.77%);color:#04232e" aria-label="Load Steane, width 3, detuning 2, efficiency 100%, gain 12.93%">12.9%</button></div></div><div><h4>90% / 0.25</h4><div class="cells"><small>σ / Δ</small><small>0</small><small>0.65</small><small>2</small><small>1</small><button data-preset="1,0,0.9" style="background:hsl(174 53% 93.29%);color:#103037" aria-label="Load Steane, width 1, detuning 0, efficiency 90%, gain 0.62%">0.6%</button><button data-preset="1,0.65,0.9" style="background:hsl(174 53% 89.82%);color:#103037" aria-label="Load Steane, width 1, detuning 0.65, efficiency 90%, gain 1.42%">1.4%</button><button data-preset="1,2,0.9" style="background:hsl(174 53% 95.32%);color:#103037" aria-label="Load Steane, width 1, detuning 2, efficiency 90%, gain 0.16%">0.2%</button><small>2</small><button data-preset="2,0,0.9" style="background:hsl(174 53% 65.10%);color:#103037" aria-label="Load Steane, width 2, detuning 0, efficiency 90%, gain 7.10%">7.1%</button><button data-preset="2,0.65,0.9" style="background:hsl(174 53% 57.27%);color:#04232e" aria-label="Load Steane, width 2, detuning 0.65, efficiency 90%, gain 8.90%">8.9%</button><button data-preset="2,2,0.9" style="background:hsl(174 53% 28.33%);color:#fff" aria-label="Load Steane, width 2, detuning 2, efficiency 90%, gain 15.56%">15.6%</button><small>3</small><button data-preset="3,0,0.9" style="background:hsl(174 53% 55.76%);color:#04232e" aria-label="Load Steane, width 3, detuning 0, efficiency 90%, gain 9.25%">9.3%</button><button data-preset="3,0.65,0.9" style="background:hsl(174 53% 71.62%);color:#103037" aria-label="Load Steane, width 3, detuning 0.65, efficiency 90%, gain 5.61%">5.6%</button><button data-preset="3,2,0.9" style="background:hsl(174 53% 46.54%);color:#04232e" aria-label="Load Steane, width 3, detuning 2, efficiency 90%, gain 11.37%">11.4%</button></div></div><div><h4>75% / 0.5</h4><div class="cells"><small>σ / Δ</small><small>0</small><small>0.65</small><small>2</small><small>1</small><button data-preset="1,0,0.75" style="background:hsl(174 53% 90.73%);color:#103037" aria-label="Load Steane, width 1, detuning 0, efficiency 75%, gain 1.21%">1.2%</button><button data-preset="1,0.65,0.75" style="background:hsl(174 53% 82.87%);color:#103037" aria-label="Load Steane, width 1, detuning 0.65, efficiency 75%, gain 3.02%">3.0%</button><button data-preset="1,2,0.75" style="background:hsl(174 53% 96.00%);color:#103037" aria-label="Load Steane, width 1, detuning 2, efficiency 75%, gain 0.00%">0.0%</button><small>2</small><button data-preset="2,0,0.75" style="background:hsl(174 53% 69.31%);color:#103037" aria-label="Load Steane, width 2, detuning 0, efficiency 75%, gain 6.14%">6.1%</button><button data-preset="2,0.65,0.75" style="background:hsl(174 53% 60.83%);color:#04232e" aria-label="Load Steane, width 2, detuning 0.65, efficiency 75%, gain 8.08%">8.1%</button><button data-preset="2,2,0.75" style="background:hsl(174 53% 74.41%);color:#103037" aria-label="Load Steane, width 2, detuning 2, efficiency 75%, gain 4.96%">5.0%</button><small>3</small><button data-preset="3,0,0.75" style="background:hsl(174 53% 62.93%);color:#04232e" aria-label="Load Steane, width 3, detuning 0, efficiency 75%, gain 7.60%">7.6%</button><button data-preset="3,0.65,0.75" style="background:hsl(174 53% 74.97%);color:#103037" aria-label="Load Steane, width 3, detuning 0.65, efficiency 75%, gain 4.84%">4.8%</button><button data-preset="3,2,0.75" style="background:hsl(174 53% 50.59%);color:#04232e" aria-label="Load Steane, width 3, detuning 2, efficiency 75%, gain 10.44%">10.4%</button></div></div><div><h4>50% / 1</h4><div class="cells"><small>σ / Δ</small><small>0</small><small>0.65</small><small>2</small><small>1</small><button data-preset="1,0,0.5" style="background:hsl(174 53% 89.41%);color:#103037" aria-label="Load Steane, width 1, detuning 0, efficiency 50%, gain 1.52%">1.5%</button><button data-preset="1,0.65,0.5" style="background:hsl(174 53% 91.16%);color:#103037" aria-label="Load Steane, width 1, detuning 0.65, efficiency 50%, gain 1.11%">1.1%</button><button data-preset="1,2,0.5" style="background:hsl(174 53% 96.00%);color:#103037" aria-label="Load Steane, width 1, detuning 2, efficiency 50%, gain 0.00%">0.0%</button><small>2</small><button data-preset="2,0,0.5" style="background:hsl(174 53% 80.35%);color:#103037" aria-label="Load Steane, width 2, detuning 0, efficiency 50%, gain 3.60%">3.6%</button><button data-preset="2,0.65,0.5" style="background:hsl(174 53% 78.70%);color:#103037" aria-label="Load Steane, width 2, detuning 0.65, efficiency 50%, gain 3.98%">4.0%</button><button data-preset="2,2,0.5" style="background:hsl(174 53% 96.00%);color:#103037" aria-label="Load Steane, width 2, detuning 2, efficiency 50%, gain 0.00%">0.0%</button><small>3</small><button data-preset="3,0,0.5" style="background:hsl(174 53% 72.00%);color:#103037" aria-label="Load Steane, width 3, detuning 0, efficiency 50%, gain 5.52%">5.5%</button><button data-preset="3,0.65,0.5" style="background:hsl(174 53% 82.40%);color:#103037" aria-label="Load Steane, width 3, detuning 0.65, efficiency 50%, gain 3.13%">3.1%</button><button data-preset="3,2,0.5" style="background:hsl(174 53% 78.32%);color:#103037" aria-label="Load Steane, width 3, detuning 2, efficiency 50%, gain 4.06%">4.1%</button></div></div></div></div>
+<details><summary>How to read the three comparisons</summary>
+<p>In the first row the clock is ignored. A click and a missed detection each get their own phase correction and error prior. In the second, all three records get their own corrections, but the decoder sees just the mean error rate. In the last, the decoder also knows each spin’s record. Compare rows two and three to isolate the value of side information. Compare rows one and three to assess the complete timing upgrade.</p>
+<p>The default example was selected after exploring parameters. For a counterexample, keep the default code and change detection to 50% with unit jitter. The best cuts coincide. Repetition protects only against phase flips, so its rates do not measure protection against arbitrary errors.</p>
+</details>
+</section>
+<section id="decoder" class="night">
+<div class="wrap section inside">
+<div><div class="kicker"><b>02</b> Steane decoder</div>
+<h2>One syndrome,<br>two explanations.</h2>
+<p>With columns 001 through 111, a Z on spin 3 and a pair of Z errors on spins 1 and 2 give the same syndrome, <strong>011</strong>. Their product is a logical operator.</p>
+<p>In the default example, switch the first two spins from early to late to reverse the decision. Each bar adds the probabilities of all eight stabilizer-equivalent patterns in its class. The decoder picks the heavier class.</p>
+<p class="muted">This example always uses the Steane code and the current optical settings. The two strings represent whole classes.</p>
+</div>
+<div class="decodePanel">
+<div class="decHeader"><h3 id="current">Record for each spin</h3><button id="wreset">Load example ↺</button></div>
+<div id="spins"></div>
+<div class="keys"><span>Early</span><span>Late</span><span>No click</span></div>
+<div class="massTitle"><span>Posterior given the record and syndrome</span><b>011</b></div>
+<div id="post" aria-live="polite"></div>
+</div>
+</div>
+</section>
+<section id="ramsey" class="wrap section">
+<div class="kicker"><b>03</b> Synthetic calibration</div>
+<h2>Which side of resonance?</h2>
+<div class="cal">
+<div><p>For a real input envelope on cavity resonance, changing the sign of the atomic detuning conjugates the reflected field. An arrival histogram sees exactly the same intensity either way. A phase-referenced Ramsey Y measurement sees the difference.</p>
+<p>In a separate simulation, 60,000 timing trials estimated the coupling and the magnitude of the detuning. Another 2,000 Ramsey trials selected the positive sign. The fit gave g/κ = 1.006 and Δ/κ = +0.670, compared with inputs 1 and +0.65.</p>
+<p>With the fit frozen, the test used a shorter pulse (κσ = 1) and 20,000 fresh shots per axis across five records. Try reversing the sign in the prediction.</p>
+<a class="inline" href="ramsey.json" download>Download synthetic counts and predictions ↓</a>
+</div>
+<div class="ramsey">
+<div class="chartTitle"><h3>Held-out Ramsey Y</h3><div class="sign"><button id="plus" aria-pressed="true">+Δ</button><button id="minus" aria-pressed="false">−Δ</button></div></div>
+<div id="calplot"></div><div class="legend"><span class="cold">Prediction</span><span class="hot">Synthetic data ± 1 SE</span></div>
+<p id="rmse" aria-live="polite"></p>
+</div>
+</div>
+<p class="note">A single synthetic dataset generated under the assumed model. Error bars show conditional shot noise only. The simulation assumes known decay rates, known time origin and an ideal detector. No hardware data enter this study.</p>
+</section>
+<section id="code" class="wrap section">
+<div class="kicker"><b>04</b> Methods &amp; code</div>
+<h2>Reproduce the two minima.</h2>
+<div class="codebox"><div>
+<p>The Python benchmark independently integrates the cavity equations with DOP853 and sums 2,187 ordered detector records against 128 phase-error patterns at every cut. The browser uses fourth-order Runge-Kutta and groups records related by code symmetries.</p>
+<p>With NumPy and SciPy installed, run <code>python3 benchmark.py</code>. Add <code>--csv sweep.csv</code> to save all 201 cuts. Compare your output with the <a class="inline" href="default_sweep.csv" download>default sweep (CSV)</a>.</p>
+<div class="buttons"><a class="cta" href="benchmark.py" download>Download Python ↓</a><a class="inline" href="https://github.com/chen-Quantum/after-the-click/blob/main/benchmark.py">View on GitHub →</a></div>
+</div>
+<div class="snippet"><div><span>benchmark.py</span><span>Python / NumPy</span></div><pre><code id="example"></code></pre></div>
+</div>
+<details><summary>From cavity dynamics to a quantum instrument</summary>
+<p>This is a coherence test on a stationary spin probed by one photon. A known Z sets the reference frame. The pulse is consumed by detection. The figure of merit is how much spin information survives the probe. The benchmark does not implement a two-qubit gate.</p>
+<p>Set κ = 1 and use a Gaussian of unit integrated intensity, centered at zero with intensity standard deviation σ. The external coupling fraction is η = 0.96 and the atomic population decay rate is γ = 0.15. One spin state is dark (g₀ = 0), the other couples with g₁ = 1. The cavity is resonant with the carrier. In the one-excitation sector, the initially empty cavity and atom obey</p>
+<div class="eq">daⱼ/dt = −aⱼ/2 − i gⱼ eⱼ + √η ξ(t)<br>deⱼ/dt = −(γ/2 + iΔ) eⱼ − i gⱼ aⱼ<br>rⱼ = ξ − √η aⱼ &nbsp; · &nbsp; ℓⱼ = √(1 − η) aⱼ &nbsp; · &nbsp; sⱼ = √γ eⱼ</div>
+<p>The reflected, internal-loss and spontaneous-emission fields are distinct output modes. Their integrated intensities sum to one for each spin. Spontaneous emission returns the atom to the coupled spin state. Raman flips, pure dephasing, dark counts and extra photons are absent.</p>
+<p>For each record b, integrate the two intensities to get A<sub>b</sub> and B<sub>b</sub>. Integrate −r₀r₁* to get the multiplier C<sub>b</sub> on the upper-right spin coherence in the target frame. Weight these integrals by the detection probability and the Gaussian probability of landing in the bin. Silence includes missed reflections, internal loss and spontaneous emission. Internal loss contributes −ℓ₀ℓ₁* to coherence. The spontaneous mode contributes zero since s₀ = 0.</p>
+<p>Apply an ideal Rz(arg C<sub>b</sub>) after the probe. Independently conjugate each corrected instrument by I or X with equal probability and average. This randomization makes the record independent of the input spin and gives an exact flagged Pauli channel.</p>
+<div class="eq">w<sub>b</sub> = (A<sub>b</sub> + B<sub>b</sub>)/2 &nbsp; &nbsp; p<sub>b</sub> = (1 − |C<sub>b</sub>|/w<sub>b</sub>)/2<br>P(physical Z) = Σ<sub>b</sub> w<sub>b</sub> p<sub>b</sub></div>
+<p>A phase correction can align a complex overlap. It cannot undo amplitude information that has escaped to the environment. A no-click event is kept as a conditional spin channel.</p>
+</details>
+<details><summary>Exact logical risk, controls and limits</summary>
+<p>For independent spins and ideal X checks, group all phase patterns by syndrome s and parity j. For Steane the even kernel of H is its row space. Thus parity separates the two Z classes at fixed syndrome. For odd phase repetition the two patterns are complements. Sum the joint probabilities M of all errors in each class, including the record string f.</p>
+<div class="eq">P(failure) = Σ<sub>f,s</sub> min { M(f,s,0), M(f,s,1) }</div>
+<p>At κσ = 2 and Δ/κ = 2 with perfect detection, moving κτ from 6.6 to −0.4 increases physical Z error from 3.808% to 4.080%. Steane failure falls from 2.272% to 1.915%. A rare early click now identifies an unusually risky spin. A direct untwirled process-matrix check, retaining coherent terms within each stabilizer class, gives logical entanglement infidelities of 2.27166% and 1.91589% at the same two settings under optimized Pauli recovery.</p>
+<p>The comparison covers one ideal round, independent probes, perfect phase feedback and a fixed two-bin detector. The grid step is 0.1 in κτ. A minimum on this grid is conditional on these assumptions. The result does not establish a device performance estimate or a fault-tolerance threshold.</p>
+</details>
+<details><summary>Prior work and scope</summary>
+<p>This simulation follows a detector setting from the optical field through the conditional channel to a logical decision. Earlier work already connects photon timing with error information. The question here is which objective should set a single time boundary in this particular spin-probe model.</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2211.04151">Utsugi et al.</a> on finite pulses and temporal mode mismatch in cavity QED.</li>
+<li><a href="https://arxiv.org/abs/1202.2386">Frisk Kockum, Tornberg and Johansson</a> on recovering measurement-induced dephasing using a measurement record.</li>
+<li><a href="https://arxiv.org/abs/2401.04075">Li and Thompson</a> on photon arrival times as soft information for remote Bell pairs.</li>
+<li><a href="https://arxiv.org/abs/2107.13589">Pattison et al.</a> on decoding with soft information.</li>
+<li><a href="https://arxiv.org/abs/quant-ph/9601029">Steane</a> on quantum error-correcting codes.</li>
+</ul>
+</details>
+</section>
+</main>
+<footer class="wrap"><a href="https://chengadi.science/">Chen Gadi</a><a href="https://chengadi.science/coupler-atlas/">Explore Coupler Atlas →</a><a href="https://chengadi.science/projects">All projects →</a></footer>
+</body>
+</html>
