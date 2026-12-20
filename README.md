@@ -31,6 +31,18 @@ The first command after installation computes both minima and writes a fresh CSV
 
 To try the interactive controls locally, run `python -m http.server 8000 --bind 127.0.0.1` and open [the demo](http://127.0.0.1:8000/). The browser also lets you vary the pulse width, detuning, detector efficiency and jitter. [ramsey.json](ramsey.json) contains synthetic calibration data for a separate example.
 
+### Check the browser export
+
+After generating `sweep.csv` above, run the optional browser test from the same directory.
+
+```bash
+python -m pip install playwright==1.56.0
+python -m playwright install --only-shell chromium
+python check_demo.py
+```
+
+The test opens the local page in headless Chromium, clicks Export and checks all 201 cuts in order. It compares the demo's `physical_Z` and `logical_failure` with Python's `physical_z` and `steane_failure` to within 1e-8 in absolute probability. It also checks both minimum buttons and the reset control. This comparison covers the default Steane example with pulse width 2, detuning 2, efficiency 1 and zero jitter.
+
 ## What the decoder sees
 
 The simulation integrates the single-excitation cavity equations, applies a phase correction for each outcome and averages over independent X conjugations. The resulting table contains the joint probabilities of each detector flag and either I or Z. No-click trials count in both reported risks.

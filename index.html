@@ -118,6 +118,7 @@
 <div class="codebox"><div>
 <p>The Python benchmark independently integrates the cavity equations with DOP853 and sums 2,187 ordered detector records against 128 phase-error patterns at every cut. The browser uses fourth-order Runge-Kutta and groups records related by code symmetries.</p>
 <p>With NumPy and SciPy installed, run <code>python3 benchmark.py</code>. Add <code>--csv sweep.csv</code> to save all 201 cuts. Compare your output with the <a class="inline" href="default_sweep.csv" download>default sweep (CSV)</a>.</p>
+<p>To compare with the browser, choose <b>Reset experiment</b> before exporting. Match rows by <code>kappa_tau</code>. The browser’s <code>physical_Z</code> and <code>logical_failure</code> correspond to <code>physical_z</code> and <code>steane_failure</code> in Python. <a class="inline" href="https://github.com/chen-Quantum/after-the-click#check-the-browser-export">Run the comparison</a>.</p>
 <div class="buttons"><a class="cta" href="benchmark.py" download>Download Python ↓</a><a class="inline" href="https://github.com/chen-Quantum/after-the-click/blob/main/benchmark.py">View on GitHub →</a></div>
 </div>
 <div class="snippet"><div><span>benchmark.py</span><span>Python / NumPy</span></div><pre><code id="example"></code></pre></div>
