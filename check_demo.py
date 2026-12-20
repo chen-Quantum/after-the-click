@@ -1,6 +1,7 @@
 """Compare the demo's own CSV and cut controls with benchmark.py --csv sweep.csv."""
 
 import csv
+import os
 from pathlib import Path
 import unittest
 
@@ -24,7 +25,7 @@ class DemoTest(unittest.TestCase):
         physical, logical = minima
 
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
+            browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
             page = browser.new_page()
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))

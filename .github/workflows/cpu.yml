@@ -20,6 +20,6 @@ jobs:
       - run: python benchmark.py --csv sweep.csv
       - name: Compare the browser export with Python
         run: |
-          python -m pip install playwright==1.56.0
+          python -m pip install playwright==1.62.0
           python -m playwright install --only-shell chromium
           python check_demo.py

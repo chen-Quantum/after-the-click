@@ -36,10 +36,12 @@ To try the interactive controls locally, run `python -m http.server 8000 --bind 
 After generating `sweep.csv` above, run the optional browser test from the same directory.
 
 ```bash
-python -m pip install playwright==1.56.0
+python -m pip install playwright==1.62.0
 python -m playwright install --only-shell chromium
 python check_demo.py
 ```
+
+If you already have Chromium, you can skip the browser download and set `CHROMIUM_PATH` to the executable's absolute path.
 
 The test opens the local page in headless Chromium, clicks Export and checks all 201 cuts in order. It compares the demo's `physical_Z` and `logical_failure` with Python's `physical_z` and `steane_failure` to within 1e-8 in absolute probability. It also checks both minimum buttons and the reset control. This comparison covers the default Steane example with pulse width 2, detuning 2, efficiency 1 and zero jitter.
 
