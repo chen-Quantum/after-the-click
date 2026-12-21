@@ -1,6 +1,8 @@
 # After the Click
 
-[Interactive experiment](https://chengadi.science/after-the-click/) · [Python model](benchmark.py) · [All 201 detector settings](default_sweep.csv)
+**[Project page & video](https://chengadi.science/projects/after-the-click/)** · **[Interactive demo](https://chengadi.science/projects/after-the-click/#lab)** · [Results & scope](https://chengadi.science/projects/after-the-click/#results)
+
+[Full detector simulation](https://chengadi.science/after-the-click/) · [Python model](benchmark.py) · [All 201 detector settings](default_sweep.csv)
 
 **Can a higher physical error rate give you a more reliable logical qubit?** I simulated a photon reflecting from a cavity containing a single atom. The detector labels each trial early, late or no click. Moving the boundary between early and late changes both the error rate and what the decoder knows about each spin.
 
