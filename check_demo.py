@@ -58,16 +58,25 @@ class DemoTest(unittest.TestCase):
                         self.assertLessEqual(error, 1e-8, key)
                         worst[key] = max(worst[key], error)
 
+            change = page.locator("#cutPairRows .deltaRow td")
+            self.assertEqual(change.all_inner_texts(), ["+0.272 pp", "−0.356 pp"])
             page.click("#bestP")
             check_cut(physical)
+            self.assertEqual(change.all_inner_texts(), ["0.000 pp", "0.000 pp"])
             page.click("#bestL")
             check_cut(logical)
+            page.locator("#time").press("Home")
+            page.locator("#pinCut").press("Enter")
+            page.locator("#time").press("ArrowRight")
+            check_cut(-7.9)
+            self.assertEqual(change.all_inner_texts(), ["−0.000076 pp", "−0.000116 pp"])
             changed = {"family": "rep3", "sigma": "1", "delta": "0", "eff": ".5"}
             for control, value in changed.items():
                 page.select_option("#" + control, value)
             page.click("#bestP")
             page.click("#reset")
             check_cut(logical)
+            self.assertEqual(change.all_inner_texts(), ["+0.272 pp", "−0.356 pp"])
             with page.expect_download() as reset:
                 page.click("#csv")
             self.assertEqual(read_rows(reset.value.path()), rows)

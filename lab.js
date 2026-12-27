@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), teal='#007068', rust='#b34620', gray='#
 const pct=(x,d=x<.0001?5:x<.001?4:3)=>(100*x).toFixed(d)+'%';
 const names=['Early','Late','No click'], decisions=['ZZIIIII','IIZIIII'];
 const tstr=t=>t.toFixed(1).replace('-','−');
-let sim, data, scan, active, code, signs=1;
+let sim, data, scan, active, pinnedCut, code, signs=1;
 let flags=[0,0,1,1,1,1,1], cfg;
 const svg=(w,h,title,s)=>'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+title+'">'+s+'</svg>';
 const line=(a,b,c,d,col='#d8e1df',extra='')=>'<path d="M'+a+' '+b+' L'+c+' '+d+'" stroke="'+col+'" fill="none" '+extra+'/>';
@@ -32,6 +32,9 @@ function charts(){
     if(w>480) buf+=txt(x(10),bottom+18,flux?'κt':'κτ');
     for(const [i,c] of series)buf+=path(a.map(v=>[x(v[0]),y(v[i])]),c,c===gray?'stroke-dasharray="5 4"':'');
     if(!flux) {
+      if(pinnedCut.t!==active.t) {
+        buf+=line(x(pinnedCut.t),top,x(pinnedCut.t),bottom,'#48616d','stroke-width="1.6" stroke-dasharray="1 4" stroke-linecap="round"');
+      }
       for(const [v,k,c] of [[scan.physical,'physical',teal],[scan.logical,'logical',rust]])buf+=dot(x(v.t),y(v[k]),5,c);
     }
     buf+=line(x(active.t),top,x(active.t),bottom,'#102734','stroke-width="1.4" stroke-dasharray="4 3"');
@@ -39,7 +42,7 @@ function charts(){
       if(x(active.t)-left>68)buf+=txt(left+8,top+14,'EARLY','start');
       if(right-x(active.t)>62)buf+=txt(right-8,top+14,'LATE','end');
     } else for(const [k,c] of [['physical',teal],['logical',rust]])buf+=dot(x(active.t),y(active[k]),4,c);
-    $(flux?'photon':'errors').innerHTML=svg(w,h,flux?'Input and reflected photon densities against scaled time':'Physical and logical error probability at every detector cut. Dots mark minima.',buf);
+    $(flux?'photon':'errors').innerHTML=svg(w,h,flux?'Input and reflected photon densities against scaled time':'Physical and logical error probability by cut. Dashed line is B. Dotted line is A when the cuts differ.',buf);
   }
 }
 function inspect(){
@@ -59,6 +62,23 @@ function inspect(){
   $('post').innerHTML=r.map((v,j)=>'<div class="'+(win===j?'winner':'')+'"><div class="barlabel"><span>'+decisions[j]+'</span><span>'+pct(v,2)+'</span></div><div class="bar"><div style="width:'+pct(v)+'"></div></div></div>').join('')+
     '<p>Apply Z to '+(win?'spin 3':'spins 1 and 2')+'. The other class has '+pct(r[1-win],2)+' posterior probability.</p>';
 }
+function deltaPoints(a,b){
+  const delta=100*(b-a);
+  if(delta===0)return '0.000 pp';
+  const magnitude=Math.abs(delta);
+  const digits=magnitude>=.001?3:6;
+  const display=magnitude<.000001?magnitude.toExponential(2):magnitude.toFixed(digits);
+  return (delta<0?'−':'+')+display+' pp';
+}
+
+function showCutPair(){
+  const row=(name,cut)=>'<tr><th scope="row">'+name+' · '+tstr(cut.t)+'</th><td>'+pct(cut.physical)+'</td><td>'+pct(cut.logical)+'</td></tr>';
+  $('cutPairRows').innerHTML=row('A',pinnedCut)+row('B',active)+
+    '<tr class="deltaRow"><th scope="row">B − A</th><td>'+deltaPoints(pinnedCut.physical,active.physical)+
+    '</td><td>'+deltaPoints(pinnedCut.logical,active.logical)+'</td></tr>';
+  $('compare-cuts').hidden=false;
+}
+
 function select(row){
   active=row;
   $('time').value=Math.round(row.t*10);
@@ -76,7 +96,7 @@ function select(row){
   $('coarse').textContent=pct(scan.coarse);
   $('blind').textContent=pct(row.blind);
   $('aware').textContent=pct(row.logical);
-  charts();inspect();
+  showCutPair();charts();inspect();
 }
 function calculate(){
   const sigma=+$('sigma').value, delta=+$('delta').value, eff=+$('eff').value;
@@ -86,6 +106,7 @@ function calculate(){
   data=opticsLab.flags(sim,eff,jitter);
   cfg={sigma,delta,eff,jitter,code};
   scan=opticsLab.sweep(data,code);
+  pinnedCut=scan.physical;
   select(scan.logical);
 }
 function reset(){
@@ -124,6 +145,11 @@ for(let i=0;i<7;i++){
 $('wreset').onclick=reset;
 $('bestP').onclick=()=>select(scan.physical);
 $('bestL').onclick=()=>select(scan.logical);
+$('pinCut').onclick=()=>{
+  pinnedCut=active;
+  showCutPair();
+  charts();
+};
 $('reset').onclick=reset;$('csv').onclick=exportData;
 $('plus').onclick=()=>calibration(1);$('minus').onclick=()=>calibration(-1);
 $('time').oninput=e=>select(scan.arr[+e.target.value+80]);

@@ -67,6 +67,18 @@ input{flex:1;min-width:0}
 .shortcuts button:last-child{color:var(--rust)}
 .shortcuts button[aria-pressed=true],.sign button[aria-pressed=true]{background:#e7f6f2;box-shadow:inset 0 0 0 1px currentColor}
 .shortcuts button:last-child[aria-pressed=true]{background:#fff3eb}
+.cutPair{margin-top:24px;padding-top:15px;border-top:1px solid var(--edge);font-size:14px}
+.cutPairHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.cutPairHeader button{background:#e7f6f2;color:var(--teal);border:1px solid var(--edge);border-radius:5px;padding:7px 10px;font-weight:600}
+.cutPairHeader button:hover{background:#d8eee7}
+.cutPair p{margin:8px 0;color:var(--sub)}
+.cutPair table{margin:8px 0 0;font-variant-numeric:tabular-nums}
+.cutPair th,.cutPair td{padding:6px 2px}
+.cutPair tbody th{font-size:inherit;font-weight:600;color:var(--ink)}
+.cutPair th:first-child{width:34%}
+.cutUnits{margin-left:4px;font-weight:400}
+.cutPair .deltaRow{background:#edf4f1}
+.cutPair .deltaRow th:first-child{padding-left:6px}
 .summary{background:#f0f4f1;border-left:1px solid var(--edge);font-variant-numeric:tabular-nums;font-size:14px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
 .stats{margin:19px 0 14px;font-size:14px;color:var(--sub)}

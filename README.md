@@ -2,7 +2,7 @@
 
 **[Project page & video](https://chengadi.science/projects/after-the-click/)** · **[Interactive demo](https://chengadi.science/projects/after-the-click/#lab)** · [Results & scope](https://chengadi.science/projects/after-the-click/#results)
 
-[Full detector simulation](https://chengadi.science/after-the-click/) · [Python model](benchmark.py) · [All 201 detector settings](default_sweep.csv)
+[Compare two detector cuts](https://chengadi.science/after-the-click/#compare-cuts) · [Python model](benchmark.py) · [All 201 detector settings](default_sweep.csv)
 
 **Can a higher physical error rate give you a more reliable logical qubit?** I simulated a photon reflecting from a cavity containing a single atom. The detector labels each trial early, late or no click. Moving the boundary between early and late changes both the error rate and what the decoder knows about each spin.
 
@@ -31,7 +31,7 @@ python -m unittest -v
 
 The first command after installation computes both minima and writes a fresh CSV. The tests independently compare all 201 settings against [default_sweep.csv](default_sweep.csv) with an absolute tolerance of 1e-8 in probability. The stored columns are the dimensionless cut, physical Z probability and logical failure probability.
 
-To try the interactive controls locally, run `python -m http.server 8000 --bind 127.0.0.1` and open [the demo](http://127.0.0.1:8000/). The browser also lets you vary the pulse width, detuning, detector efficiency and jitter. [ramsey.json](ramsey.json) contains synthetic calibration data for a separate example.
+To try the interactive controls locally, run `python -m http.server 8000 --bind 127.0.0.1` and open [the demo](http://127.0.0.1:8000/). Pin the current cut as A and move the slider to compare it with B in percentage points. The browser also lets you vary the pulse width, detuning, detector efficiency and jitter. [ramsey.json](ramsey.json) contains synthetic calibration data for a separate example.
 
 ### Check the browser export
 
