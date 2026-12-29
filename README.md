@@ -54,3 +54,9 @@ The simulation integrates the single-excitation cavity equations, applies a phas
 For each cut, the Python code enumerates all 2,187 seven-spin detector records and 128 phase-error patterns. At a fixed record and Steane syndrome, it adds up the probability of each of the two logical classes. The decoder chooses the heavier class. Summing the lighter class over all records and syndromes gives the logical failure probability.
 
 The default setting was selected after exploring parameters. The calculation assumes independent spins, ideal detection of reflected photons, perfect phase feedback and one ideal round of Steane decoding. Internal cavity loss and spontaneous emission are included. The minima are specific to a grid with spacing 0.1 in units of the inverse cavity energy decay rate. These are simulation results with no hardware measurements or fault-tolerance threshold estimate.
+
+## Run the interactive preview
+
+Compare detector time cuts in the [browser demo](https://chengadi.science/projects/after-the-click/#lab).
+To run the same controls locally, start `python3 -m http.server 8000 --bind 127.0.0.1` in the repository root and open [the local preview](http://127.0.0.1:8000/demo/).
+The [interactive module](demo/lab.js) runs in your browser.
