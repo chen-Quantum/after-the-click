@@ -113,6 +113,32 @@ function reset(){
   $('sigma').value='2';$('delta').value='2';$('eff').value='1';$('family').value='steane';
   flags=[0,0,1,1,1,1,1];calculate();
 }
+function shareState(){
+  const params=new URLSearchParams();
+  for(const id of ['sigma','delta','eff','family'])params.set(id,$(id).value);
+  params.set('cut',$('time').value);
+  params.set('pin',String(Math.round(pinnedCut.t*10)+80));
+  params.set('flags',flags.join(''));
+  const url=new URL(location.href);
+  url.hash='state='+params.toString();
+  history.replaceState(null,'',url);
+  const button=$('share');
+  const done=()=>{button.textContent='Link copied';setTimeout(()=>button.textContent='Copy share link ↗',1800)};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(url.href).then(done,()=>button.textContent='Copy URL from address bar');}
+  else button.textContent='Copy URL from address bar';
+}
+function restoreShareState(){
+  if(!location.hash.startsWith('#state='))return;
+  const params=new URLSearchParams(location.hash.slice(7));
+  const setSelect=(id,value)=>{const el=$(id);if([...el.options].some(o=>o.value===value))el.value=value};
+  for(const id of ['sigma','delta','eff','family'])if(params.has(id))setSelect(id,params.get(id));
+  const savedFlags=params.get('flags');
+  if(savedFlags&&/^[012]{7}$/.test(savedFlags))flags=[...savedFlags].map(Number);
+  calculate();
+  const cut=Number(params.get('cut')),pin=Number(params.get('pin'));
+  if(Number.isInteger(pin)&&pin>=0&&pin<scan.arr.length)pinnedCut=scan.arr[pin];
+  if(Number.isInteger(cut)&&cut>=0&&cut<scan.arr.length)select(scan.arr[cut]);
+}
 function exportData(){
   const header='sigma,delta,efficiency,jitter,code,kappa_tau,physical_Z,logical_failure,logical_ignore_flags,logical_coarse,early_share,late_share,miss_share,z_early,z_late,z_miss,phase_early_rad,phase_late_rad,phase_miss_rad';
   const rows=scan.arr.map(v=>[...Object.values(cfg),v.t,v.physical,v.logical,v.blind,scan.coarse,...v.q,...v.p,...v.phase].join(','));
@@ -150,7 +176,7 @@ $('pinCut').onclick=()=>{
   showCutPair();
   charts();
 };
-$('reset').onclick=reset;$('csv').onclick=exportData;
+$('reset').onclick=reset;$('share').onclick=shareState;$('csv').onclick=exportData;
 $('plus').onclick=()=>calibration(1);$('minus').onclick=()=>calibration(-1);
 $('time').oninput=e=>select(scan.arr[+e.target.value+80]);
 for(const id of ['sigma','delta','eff','family'])$(id).onchange=calculate;
@@ -175,7 +201,7 @@ $('example').innerHTML=`<i>def</i> <b>steane</b>(joint):
         len(RECORDS), 8, 2, 8
     ).sum(axis=-1)
     <i>return</i> classes.min(axis=-1).sum()`;
-reset();calibration(1);
+reset();calibration(1);restoreShareState();
 document.querySelectorAll('[data-preset]').forEach(button=>button.onclick=()=>{
   const [s,d,eff]=button.dataset.preset.split(',');
   $('sigma').value=s;$('delta').value=d;
