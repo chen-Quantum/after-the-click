@@ -11,6 +11,7 @@ const panelStyle = `
 .pe-lab .pe-bar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .pe-lab .controls {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pe-lab .controls button {min-height:42px;font-size:13px;line-height:1.35;cursor:pointer;white-space:normal}
+.pe-lab .pe-share-status {font-size:12px;color:var(--pe-muted);min-width:10ch}
 .pe-lab .pe-note {font-size:12px;color:var(--pe-muted);line-height:1.55;margin:18px 0 5px}
 .pe-lab .pe-chart {display:block;width:100%;max-width:100%;height:auto;cursor:crosshair;touch-action:pan-y;user-select:none;overflow:visible}
 .pe-lab .pe-values {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:14px;padding:15px 0;border-block:1px solid #cddbd4;margin:14px 0}
@@ -49,6 +50,7 @@ function mount(el, cfg) {
     <div class="pe-bar">
       <div class="controls pe-modes" role="group" aria-label="${cfg.group}">${buttons(cfg.modes)}</div>
       ${cfg.jumps ? `<div class="controls pe-jumps" role="group" aria-label="Jump to a setting">${buttons(cfg.jumps.map(j => j[0]))}</div>` : ''}
+      <div class="controls pe-share"><button type="button" class="pe-share-button">Copy share link ↗</button><span class="pe-share-status" role="status" aria-live="polite"></span></div>
     </div>
     <p class="pe-note">${cfg.title}</p>
     <svg class="pe-chart plot" role="img" aria-label="${cfg.title}"></svg>
@@ -61,6 +63,13 @@ function mount(el, cfg) {
   </div>`;
   const root = el.querySelector('.pe-lab'), get = selector => root.querySelector(selector);
   const plot = get('.pe-chart'), input = get('input'), modes = root.querySelectorAll('.pe-modes button');
+  const shareButton = get('.pe-share-button'), shareStatus = get('.pe-share-status');
+  const saved = new URLSearchParams(location.hash.slice(1)).get('after-the-click');
+  if (saved) {
+    const [savedMode, savedPos] = saved.split(',').map(Number);
+    if (Number.isInteger(savedMode) && savedMode >= 0 && savedMode < cfg.modes.length) mode = savedMode;
+    if (Number.isInteger(savedPos) && savedPos >= 0 && savedPos < n) pos = savedPos;
+  }
   let toPos, previousWidth = 0;
 
   function draw(result) {
@@ -118,6 +127,19 @@ function mount(el, cfg) {
     draw(result);
   }
   const move = i => { if (pos !== i) { pos = i; update(); } };
+  shareButton.addEventListener('click', () => {
+    const url = new URL(location.href);
+    const params = new URLSearchParams(url.hash.slice(1));
+    params.set('after-the-click', mode + ',' + pos);
+    url.hash = params.toString();
+    history.replaceState(null, '', url);
+    const done = () => {
+      shareStatus.textContent = 'Link copied';
+      setTimeout(() => shareStatus.textContent = '', 1800);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url.href).then(done, () => shareStatus.textContent = 'Copy from address bar');
+    else shareStatus.textContent = 'Copy from address bar';
+  });
   input.addEventListener('input', () => move(input.valueAsNumber));
   modes.forEach((btn, i) => btn.addEventListener('click', () => { mode = i; update(); }));
   root.querySelectorAll('.pe-jumps button').forEach((btn, i) =>
