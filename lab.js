@@ -127,17 +127,39 @@ function shareState(){
   if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(url.href).then(done,()=>button.textContent='Copy URL from address bar');}
   else button.textContent='Copy URL from address bar';
 }
+function shareNotice(text){
+  const status=$('share-status');
+  if(!status)return;
+  status.textContent=text;
+  status.hidden=!text;
+}
 function restoreShareState(){
   if(!location.hash.startsWith('#state='))return;
   const params=new URLSearchParams(location.hash.slice(7));
-  const setSelect=(id,value)=>{const el=$(id);if([...el.options].some(o=>o.value===value))el.value=value};
-  for(const id of ['sigma','delta','eff','family'])if(params.has(id))setSelect(id,params.get(id));
-  const savedFlags=params.get('flags');
-  if(savedFlags&&/^[012]{7}$/.test(savedFlags))flags=[...savedFlags].map(Number);
+  const expected=['sigma','delta','eff','family','cut','pin','flags'];
+  const validOptions=(id,value)=>[...$(id).options].some(option=>option.value===value);
+  const integer=(value)=>/^-?\\d+$/.test(value)&&Number.isInteger(Number(value));
+  const cutValue=Number(params.get('cut')),pinValue=Number(params.get('pin'));
+  const malformed=expected.some(id=>!params.has(id)) ||
+    [...params.keys()].some(id=>!expected.includes(id)) ||
+    !validOptions('sigma',params.get('sigma')) ||
+    !validOptions('delta',params.get('delta')) ||
+    !validOptions('eff',params.get('eff')) ||
+    !validOptions('family',params.get('family')) ||
+    !integer(params.get('cut')) || !integer(params.get('pin')) ||
+    cutValue<0 || cutValue>=scan.arr.length ||
+    pinValue<0 || pinValue>=scan.arr.length ||
+    !/^[012]{7}$/.test(params.get('flags'));
+  if(malformed){
+    shareNotice('This saved link is incomplete. The demo kept the default settings. Copy a fresh link to share a valid state.');
+    return;
+  }
+  for(const id of ['sigma','delta','eff','family'])$(id).value=params.get(id);
+  flags=[...params.get('flags')].map(Number);
   calculate();
-  const cut=Number(params.get('cut')),pin=Number(params.get('pin'));
-  if(Number.isInteger(pin)&&pin>=0&&pin<scan.arr.length)pinnedCut=scan.arr[pin];
-  if(Number.isInteger(cut)&&cut>=0&&cut<scan.arr.length)select(scan.arr[cut]);
+  pinnedCut=scan.arr[pinValue];
+  select(scan.arr[cutValue]);
+  shareNotice('');
 }
 function exportData(){
   const header='sigma,delta,efficiency,jitter,code,kappa_tau,physical_Z,logical_failure,logical_ignore_flags,logical_coarse,early_share,late_share,miss_share,z_early,z_late,z_miss,phase_early_rad,phase_late_rad,phase_miss_rad';
@@ -176,7 +198,7 @@ $('pinCut').onclick=()=>{
   showCutPair();
   charts();
 };
-$('reset').onclick=reset;$('share').onclick=shareState;$('csv').onclick=exportData;
+$('reset').onclick=reset;$('share').onclick=()=>{shareNotice('');shareState()};$('csv').onclick=exportData;
 $('plus').onclick=()=>calibration(1);$('minus').onclick=()=>calibration(-1);
 $('time').oninput=e=>select(scan.arr[+e.target.value+80]);
 for(const id of ['sigma','delta','eff','family'])$(id).onchange=calculate;

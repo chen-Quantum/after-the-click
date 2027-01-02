@@ -44,7 +44,7 @@ figcaption{color:#8b9da6;font-size:10px;letter-spacing:.12em;position:absolute;r
 .opening{font-size:18px;color:var(--sub);max-width:800px;margin-top:16px}
 .subtle,.download,.inline,.decHeader button{color:var(--teal);font-weight:600;font-size:14px}
 .inline{display:inline-block;margin-top:16px}
-.subtle{white-space:nowrap}
+.subtle{white-space:nowrap}\n.share-status{margin:10px 0 0;color:var(--teal);font-size:14px;line-height:1.45}
 .controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:24px 0}
 .controls label{font-weight:600;color:var(--sub);font-size:13px}
 select{display:block;color:var(--ink);background:white;width:100%;border:1px solid #bccac8;padding:11px 9px;border-radius:6px;margin-top:6px;font-size:15px}
